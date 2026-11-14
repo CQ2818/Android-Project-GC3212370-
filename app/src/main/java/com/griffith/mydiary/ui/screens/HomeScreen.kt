@@ -33,16 +33,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.griffith.mydiary.data.DiaryEntry
 import com.griffith.mydiary.sensors.ShakeToCreate
+import com.griffith.mydiary.sensors.rememberTodayStepCount
+import com.griffith.mydiary.sensors.loadStepGoal
 import com.griffith.mydiary.ui.components.MoodChip
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -95,6 +100,18 @@ fun HomeScreen(
         }
     ) { paddingValues ->
         if (entries.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                StepGoalCard(
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 12.dp,
+                    )
+                )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -105,6 +122,7 @@ fun HomeScreen(
                     text = "No entries yet. Tap + or shake your phone.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+            }
             }
         } else {
             LazyColumn(
@@ -119,6 +137,9 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item{
+                        StepGoalCard()
+                }
                 items(entries, key = { it.id }) { entry ->
                     DiaryCard(
                         entry = entry,
@@ -153,7 +174,8 @@ fun HomeScreen(
 }
 
 /**
- * A card that displays one diary entry with its mood, content, time and location.
+ * A card that displays one diary entry
+ * with its mood, content, time and location.
  */
 @Composable
 private fun DiaryCard(
@@ -229,6 +251,57 @@ private fun DiaryCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
+        }
+    }
+}
+/**
+ * A card that show today's live steps and goal,
+ * with a progress bar to see how much you've completed.
+ */
+@Composable
+private fun StepGoalCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val steps = rememberTodayStepCount()
+    val goal = loadStepGoal(context)
+    val progress = (steps.toFloat() / goal).coerceIn(0f, 1f)
+    val goalReached = steps >= goal
+    val barColor = if (goalReached) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Today's steps",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "$steps / $goal",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxWidth(),
+                color = barColor,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = if (goalReached) "Goal reached!" else "${(progress * 100).toInt()}% of daily goal",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

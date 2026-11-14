@@ -1,7 +1,6 @@
 package com.griffith.mydiary.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -43,10 +42,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalContext
+import com.griffith.mydiary.sensors.loadStepGoal
+import com.griffith.mydiary.sensors.saveStepGoal
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 /**
- * The setting screen with controls for dark mode, time display and the about dialog.
+ * The setting screen with controls for dark mode, time display, step goal and the About dialog.
  */
 @Composable
 fun SettingsScreen(
@@ -57,6 +64,11 @@ fun SettingsScreen(
     onBack: () -> Unit
 ) {
     var showAbout by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    var showGoalDialog by remember { mutableStateOf(false) }
+    var goalInput by remember { mutableStateOf("") }
+    var stepGoal by remember { mutableIntStateOf(loadStepGoal(context)) }
+
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -144,6 +156,35 @@ fun SettingsScreen(
                     }
 
                     HorizontalDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                goalInput = stepGoal.toString()
+                                showGoalDialog = true
+                            }
+                            .padding(vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            Icons.Filled.Flag,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(21.dp)
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = "Step goal",
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "$stepGoal",
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     Row(
                         modifier = Modifier
@@ -207,4 +248,36 @@ fun SettingsScreen(
             }
         )
     }
+    if (showGoalDialog) {
+        AlertDialog(
+            onDismissRequest = { showGoalDialog = false },
+            title = { Text("Daily step goal") },
+            text = {
+                OutlinedTextField(
+                    value = goalInput,
+                    onValueChange = { goalInput = it },
+                    singleLine = true,
+                    label = { Text("Steps") }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val newGoal = goalInput.toIntOrNull()
+                    if (newGoal != null && newGoal > 0) {
+                        stepGoal = newGoal
+                        saveStepGoal(context, newGoal)
+                        showGoalDialog = false
+                    }
+                }) {
+                    Text("Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showGoalDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
 }

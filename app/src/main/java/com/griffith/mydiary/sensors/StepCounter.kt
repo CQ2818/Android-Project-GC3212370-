@@ -51,6 +51,18 @@ fun rememberTodayStepCount(): Int {
 
     return steps
 }
+fun loadStepGoal(context: Context): Int {
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    return prefs.getInt(KEY_GOAL, DEFAULT_GOAL)
+}
+
+fun saveStepGoal(context: Context, goal: Int) {
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    prefs.edit().putInt(KEY_GOAL, goal).apply()
+}
+
 
 private const val PREFS_NAME = "my_diary_steps"
 private const val KEY_BASELINE = "baseline"
+private const val KEY_GOAL = "goal"
+private const val DEFAULT_GOAL = 10000
