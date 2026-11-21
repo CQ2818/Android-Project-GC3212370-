@@ -37,7 +37,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +48,7 @@ import com.griffith.mydiary.sensors.ShakeToCreate
 import com.griffith.mydiary.sensors.rememberTodayStepCount
 import com.griffith.mydiary.sensors.loadStepGoal
 import com.griffith.mydiary.ui.components.MoodChip
+import com.griffith.mydiary.ui.theme.HappyGreen
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -255,7 +255,7 @@ private fun DiaryCard(
     }
 }
 /**
- * A card that show today's live steps and goal,
+ * A card that shows today's live steps and goal,
  * with a progress bar to see how much you've completed.
  */
 @Composable
@@ -265,7 +265,8 @@ private fun StepGoalCard(modifier: Modifier = Modifier) {
     val goal = loadStepGoal(context)
     val progress = (steps.toFloat() / goal).coerceIn(0f, 1f)
     val goalReached = steps >= goal
-    val barColor = if (goalReached) Color(0xFF2E7D32) else MaterialTheme.colorScheme.primary
+    val barColor = if (goalReached) HappyGreen else MaterialTheme.colorScheme.primary
+    val feedbackColor = if (goalReached) HappyGreen else MaterialTheme.colorScheme.primary
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -287,6 +288,7 @@ private fun StepGoalCard(modifier: Modifier = Modifier) {
                 Text(
                     text = "$steps / $goal",
                     fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -300,7 +302,7 @@ private fun StepGoalCard(modifier: Modifier = Modifier) {
             Text(
                 text = if (goalReached) "Goal reached!" else "${(progress * 100).toInt()}% of daily goal",
                 fontSize = 12.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = feedbackColor
             )
         }
     }
