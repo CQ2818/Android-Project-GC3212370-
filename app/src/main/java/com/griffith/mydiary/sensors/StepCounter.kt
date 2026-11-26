@@ -12,11 +12,21 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.edit
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+
 
 /**
- * Step counter for "today". TYPE_STEP_COUNTER reports the number of steps
- * since the last device reboot, so the first reading is stored as a baseline
- * and every later reading is the difference from it.
+ * Remembers and returns today's step count.
+ *
+ * `TYPE_STEP_COUNTER` reports the cumulative steps since the last reboot, not
+ * today's steps, so we keep a baseline and return `current - baseline`
+ * (never below 0). The baseline is reset on the first reading, at midnight,
+ * and after a reboot; it is stored in `SharedPreferences` together with its
+ * date so a day rollover can be detected.
  */
 @Composable
 fun rememberTodayStepCount(): Int {
@@ -32,9 +42,15 @@ fun rememberTodayStepCount(): Int {
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val current = event.values[0].toLong()
-                if (baseline < 0L) {
+                val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+                val storedDate = prefs.getString(KEY_BASELINE_DATE, "")
+                if (baseline < 0L || storedDate != today || current < baseline) {
                     baseline = current
-                    prefs.edit().putLong(KEY_BASELINE, baseline).apply()
+                    prefs.edit {
+                        putLong(KEY_BASELINE, baseline)
+                        putString(KEY_BASELINE_DATE, today)
+                    }
+
                 }
                 steps = (current - baseline).coerceAtLeast(0L).toInt()
             }
@@ -44,9 +60,12 @@ fun rememberTodayStepCount(): Int {
 
         if (sensor != null) {
             manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+
         }
 
-        onDispose { manager.unregisterListener(listener) }
+        onDispose { manager.unregisterListener(listener)
+        }
+
     }
 
     return steps
@@ -58,7 +77,10 @@ fun loadStepGoal(context: Context): Int {
 
 fun saveStepGoal(context: Context, goal: Int) {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    prefs.edit().putInt(KEY_GOAL, goal).apply()
+    prefs.edit {
+        putInt(KEY_GOAL, goal)
+    }
+
 }
 
 
@@ -66,3 +88,4 @@ private const val PREFS_NAME = "my_diary_steps"
 private const val KEY_BASELINE = "baseline"
 private const val KEY_GOAL = "goal"
 private const val DEFAULT_GOAL = 10000
+private const val KEY_BASELINE_DATE = "baseline_date"
