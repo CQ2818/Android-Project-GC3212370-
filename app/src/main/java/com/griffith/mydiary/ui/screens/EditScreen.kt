@@ -265,7 +265,7 @@ fun EditScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedTextField(
                 value = title,
@@ -394,33 +394,36 @@ fun EditScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Mood.entries.forEach { option ->
-                Row(
-                    modifier = Modifier.selectable(
-                        selected = mood == option,
-                        onClick = { mood = option }
-                    ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = mood == option,
-                        onClick = { mood = option }
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Icon(
-                        option.icon(),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = option.label,
-                        fontSize = 15.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Mood.entries.forEach { option ->
+                    Row(
+                        modifier = Modifier.selectable(
+                            selected = mood == option,
+                            onClick = { mood = option }
+                        ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = mood == option,
+                            onClick = { mood = option }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            option.icon(),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = option.label,
+                            fontSize = 15.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
+
 
             Spacer(Modifier.weight(1f))
 
