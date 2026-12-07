@@ -247,11 +247,14 @@ fun EditScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (initial == null) "New Diary" else "Edit Diary")
+                    Text(if (initial == null) "New Diary" else "Edit Diary",
+                        color = MaterialTheme.colorScheme.primary)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

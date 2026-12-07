@@ -1,6 +1,5 @@
 package com.griffith.mydiary.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,6 +49,7 @@ import com.griffith.mydiary.sensors.rememberTodayStepCount
 import com.griffith.mydiary.sensors.loadStepGoal
 import com.griffith.mydiary.ui.components.MoodChip
 import com.griffith.mydiary.ui.theme.HappyGreen
+import com.griffith.mydiary.data.style
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,12 +77,15 @@ fun HomeScreen(
                     Text(
                         text = "My Diary",
                         fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary
                     )
                 },
                 actions = {
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                        Icon(Icons.Filled.Settings,
+                            contentDescription = "Settings",
+                            tint = MaterialTheme.colorScheme.primary)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -209,12 +212,12 @@ private fun DiaryCard(
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(size = 16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-    ) {
+            containerColor = entry.mood.style().background
+        )
+    )
+    {
         Column(
             modifier = Modifier.padding(
                 horizontal = 14.dp,
@@ -293,26 +296,25 @@ private fun StepGoalCard(modifier: Modifier = Modifier) {
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(size = 16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            containerColor = MaterialTheme.colorScheme.primaryContainer
+        )
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(all = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "Today's steps",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = "$steps / $goal",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
             Spacer(Modifier.height(10.dp))
@@ -325,7 +327,7 @@ private fun StepGoalCard(modifier: Modifier = Modifier) {
             Text(
                 text = if (goalReached) "Goal reached!" else "${(progress * 100).toInt()}% of daily goal",
                 fontSize = 12.sp,
-                color = feedbackColor
+                color = feedbackColor,
             )
         }
     }
