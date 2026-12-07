@@ -15,6 +15,8 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,12 +37,12 @@ import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -189,27 +190,29 @@ fun EditScreen(
         val provider = when {
             locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
                 LocationManager.GPS_PROVIDER
+
             locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
                 LocationManager.NETWORK_PROVIDER
+
             else -> null
         }
-        if (provider == null){
+        if (provider == null) {
             Toast.makeText(
                 context,
                 "Please turn on location services.",
                 Toast.LENGTH_SHORT
             ).show()
-        }else{
+        } else {
             val lastLocation = locationManager.getLastKnownLocation(provider)
-            if (lastLocation != null){
+            if (lastLocation != null) {
                 location = String.format(
                     Locale.US,
                     "%.6f,%.6f",
                     lastLocation.latitude,
                     lastLocation.longitude
                 )
-                Toast.makeText(context,"Location updated.", Toast.LENGTH_SHORT).show()
-            } else{
+                Toast.makeText(context, "Location updated.", Toast.LENGTH_SHORT).show()
+            } else {
                 Toast.makeText(
                     context,
                     "No recent location found. Please open a map first and try again.",
@@ -221,10 +224,9 @@ fun EditScreen(
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) {granted ->
+    ) { granted ->
         if (granted) fetchLocation()
     }
-
 
 
     val stepPermissionLauncher = rememberLauncherForActivityResult(
@@ -247,14 +249,18 @@ fun EditScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(if (initial == null) "New Diary" else "Edit Diary",
-                        color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        if (initial == null) "New Diary" else "Edit Diary",
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack,
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.primary)
+                            tint = MaterialTheme.colorScheme.primary
+                        )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -267,7 +273,7 @@ fun EditScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             OutlinedTextField(
@@ -312,11 +318,13 @@ fun EditScreen(
                                 contentDescription = "Voice input",
                                 tint = MaterialTheme.colorScheme.primary
                             )
+
                             SpeechState.LISTENING -> Icon(
                                 Icons.Filled.Stop,
                                 contentDescription = "Stop recording",
                                 tint = MaterialTheme.colorScheme.error
                             )
+
                             SpeechState.PROCESSING -> Icon(
                                 Icons.Filled.Mic,
                                 contentDescription = "Processing",
@@ -333,11 +341,13 @@ fun EditScreen(
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.primary
                 )
+
                 SpeechState.PROCESSING -> Text(
                     text = "Processing your speech...",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
                 SpeechState.IDLE -> {}
             }
 
@@ -358,13 +368,14 @@ fun EditScreen(
                 trailingIcon = {
                     IconButton(onClick = {
                         if (ContextCompat.checkSelfPermission(
-                            context,
+                                context,
                                 Manifest.permission.ACCESS_FINE_LOCATION
-                        ) == PackageManager.PERMISSION_GRANTED
-                    ){fetchLocation()
-                     }else {
-                         locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                     }
+                            ) == PackageManager.PERMISSION_GRANTED
+                        ) {
+                            fetchLocation()
+                        } else {
+                            locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                        }
                     }) {
                         Icon(
                             Icons.Filled.MyLocation,
@@ -398,74 +409,64 @@ fun EditScreen(
             )
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Mood.entries.forEach { option ->
-                    Row(
-                        modifier = Modifier.selectable(
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Mood.entries.forEach { option ->
+                        FilterChip(
                             selected = mood == option,
-                            onClick = { mood = option }
-                        ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = mood == option,
-                            onClick = { mood = option }
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            option.icon(),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = option.label,
-                            fontSize = 15.sp,
-                            color = MaterialTheme.colorScheme.onSurface
+                            onClick = { mood = option },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = option.icon(),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            label = { Text(option.label) }
                         )
                     }
                 }
-            }
 
 
-            Spacer(Modifier.weight(1f))
 
-            Button(
-                onClick = {
-                    if (title.isBlank() || content.isBlank()) {
-                        Toast.makeText(
-                            context,
-                            "Please enter a title and content.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        val now = System.currentTimeMillis()
-                        val id = initial?.id ?: now
-                        val createdAt = initial?.createdAt ?: now
-                        onSave(
-                            DiaryEntry(
-                                id = id,
-                                title = title,
-                                content = content,
-                                mood = mood,
-                                location = location,
-                                createdAt = createdAt,
-                                steps = todaySteps
+                Spacer(Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        if (title.isBlank() || content.isBlank()) {
+                            Toast.makeText(
+                                context,
+                                "Please enter a title and content.",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            val now = System.currentTimeMillis()
+                            val id = initial?.id ?: now
+                            val createdAt = initial?.createdAt ?: now
+                            onSave(
+                                DiaryEntry(
+                                    id = id,
+                                    title = title,
+                                    content = content,
+                                    mood = mood,
+                                    location = location,
+                                    createdAt = createdAt,
+                                    steps = todaySteps
+                                )
                             )
-                        )
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = "Save",
-                    fontWeight = FontWeight.SemiBold
-                )
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(24.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Save",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
     }

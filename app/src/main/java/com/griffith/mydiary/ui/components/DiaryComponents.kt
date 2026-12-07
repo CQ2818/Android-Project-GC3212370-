@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.SentimentDissatisfied
@@ -56,6 +57,32 @@ fun MoodChip(mood: Mood, modifier: Modifier = Modifier) {
             text = mood.label,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
+            color = moodStyle.foreground
+        )
+    }
+}
+
+@Composable
+fun MoodBanner(mood: Mood, modifier: Modifier = Modifier) {
+    val moodStyle = mood.style()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(moodStyle.background, RoundedCornerShape(16.dp))
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = mood.icon(),
+            contentDescription = null,
+            tint = moodStyle.foreground,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = mood.label,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
             color = moodStyle.foreground
         )
     }
