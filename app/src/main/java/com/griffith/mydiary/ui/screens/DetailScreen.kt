@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.griffith.mydiary.data.DiaryEntry
 import com.griffith.mydiary.ui.components.MoodBanner
+import com.griffith.mydiary.ui.components.MetaInfo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -123,39 +123,19 @@ fun DetailScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (showTime) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Schedule,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = formatFullTime(entry.createdAt),
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                if (showTime) {
+                    MetaInfo(
+                        icon = Icons.Filled.Schedule,
+                        text = formatFullTime(entry.createdAt)
                     )
                 }
-            }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.LocationOn,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp)
+                MetaInfo(
+                    icon = Icons.Filled.LocationOn,
+                    text = entry.location
                 )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = entry.location,
-                    fontSize = 13.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
 
-            HorizontalDivider()
+                HorizontalDivider()
 
             Text(
                 text = entry.content,
@@ -164,22 +144,14 @@ fun DetailScreen(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            if (entry.steps > 0) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.DirectionsWalk,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
+                if (entry.steps > 0) {
+                    MetaInfo(
+                        icon = Icons.AutoMirrored.Filled.DirectionsWalk,
                         text = "Steps today: ${entry.steps}",
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        fontSize = 12.sp
                     )
                 }
-            }
+
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),

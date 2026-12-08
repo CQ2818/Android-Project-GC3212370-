@@ -14,6 +14,9 @@ import androidx.compose.material.icons.outlined.SentimentNeutral
 import androidx.compose.material.icons.outlined.SentimentSatisfied
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,6 +87,33 @@ fun MoodBanner(mood: Mood, modifier: Modifier = Modifier) {
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             color = moodStyle.foreground
+        )
+    }
+}
+
+@Composable
+fun MetaInfo(
+    icon: ImageVector,
+    text: String,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 16.dp,
+    fontSize: TextUnit = 13.sp
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(iconSize)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = text,
+            fontSize = fontSize,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

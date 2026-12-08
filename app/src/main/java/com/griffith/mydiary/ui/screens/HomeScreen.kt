@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
@@ -32,8 +34,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.griffith.mydiary.data.Mood
+import com.griffith.mydiary.ui.components.icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +58,7 @@ import com.griffith.mydiary.sensors.ShakeToCreate
 import com.griffith.mydiary.sensors.rememberTodayStepCount
 import com.griffith.mydiary.sensors.loadStepGoal
 import com.griffith.mydiary.ui.components.MoodChip
+import com.griffith.mydiary.ui.components.MetaInfo
 import com.griffith.mydiary.ui.theme.HappyGreen
 import com.griffith.mydiary.data.style
 import java.text.SimpleDateFormat
@@ -68,6 +79,14 @@ fun HomeScreen(
     onOpenDetail: (Long) -> Unit
 ) {
     ShakeToCreate { onAdd() }
+
+//  Currently selected mood; null represents "All" (unfiltered)
+    var selectedMood by remember { mutableStateOf<Mood?>(null) }
+
+// Filter entries based on the selected mood; retain all entries when selectedMood is null
+    val filteredEntries =
+        if (selectedMood == null) entries
+        else entries.filter { it.mood == selectedMood }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -126,9 +145,14 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Filled.Edit,
                         contentDescription = "Write a new diary entry",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(76.dp)
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .padding(20.dp)
                     )
+
 
                     Spacer(Modifier.height(16.dp))
 
@@ -166,12 +190,48 @@ fun HomeScreen(
                 item{
                         StepGoalCard()
                 }
-                items(entries, key = { it.id }) { entry ->
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(
+                            selected = selectedMood == null,
+                            onClick = { selectedMood = null },
+                            label = { Text("All") }
+                        )
+                        Mood.entries.forEach { option ->
+                            FilterChip(
+                                selected = selectedMood == option,
+                                onClick = { selectedMood = option },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = option.icon(),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                },
+                                label = { Text(option.label) }
+                            )
+                        }
+                    }
+                }
+                items(filteredEntries, key = { it.id }) { entry ->
                     DiaryCard(
                         entry = entry,
                         showTime = showTime,
                         onClick = { onOpenDetail(entry.id) }
                     )
+                }
+                if (filteredEntries.isEmpty()) {
+                    item {
+                        Text(
+                            text = "No entries with this mood yet.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 32.dp)
+                        )
+                    }
                 }
                 item {
                     Row(
@@ -207,11 +267,12 @@ fun HomeScreen(
 private fun DiaryCard(
     entry: DiaryEntry,
     showTime: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(size = 16.dp),
         colors = CardDefaults.cardColors(
             containerColor = entry.mood.style().background
@@ -250,33 +311,22 @@ private fun DiaryCard(
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (showTime) {
-                    Icon(
-                        Icons.Filled.Schedule,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
+                    MetaInfo(
+                        icon = Icons.Filled.Schedule,
                         text = formatTime(entry.createdAt),
-                        fontSize = 11.5.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        iconSize = 12.dp,
+                        fontSize = 11.5.sp
                     )
                     Spacer(Modifier.width(12.dp))
                 }
-                Icon(
-                    Icons.Filled.LocationOn,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(12.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
+                MetaInfo(
+                    icon = Icons.Filled.LocationOn,
                     text = entry.location,
-                    fontSize = 11.5.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    iconSize = 12.dp,
+                    fontSize = 11.5.sp
                 )
             }
+
         }
     }
 }
