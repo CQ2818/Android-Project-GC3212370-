@@ -39,9 +39,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.griffith.mydiary.data.Mood
-import com.griffith.mydiary.ui.components.icon
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
@@ -54,9 +56,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.ui.text.style.TextAlign
 import com.griffith.mydiary.data.DiaryEntry
+import com.griffith.mydiary.data.Mood
+import com.griffith.mydiary.ui.components.icon
 import com.griffith.mydiary.sensors.ShakeToCreate
 import com.griffith.mydiary.sensors.rememberTodayStepCount
 import com.griffith.mydiary.sensors.loadStepGoal
+import com.griffith.mydiary.ui.theme.CalmGray
+import com.griffith.mydiary.ui.theme.SadRed
 import com.griffith.mydiary.ui.components.MoodChip
 import com.griffith.mydiary.ui.components.MetaInfo
 import com.griffith.mydiary.ui.theme.HappyGreen
@@ -189,6 +195,9 @@ fun HomeScreen(
             ) {
                 item{
                         StepGoalCard()
+                }
+                item {
+                    MoodOverviewCard(entries = entries)
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -379,6 +388,65 @@ private fun StepGoalCard(modifier: Modifier = Modifier) {
                 fontSize = 12.sp,
                 color = feedbackColor,
             )
+        }
+
+    }
+}
+
+@Composable
+private fun MoodOverviewCard(
+    entries: List<DiaryEntry>,
+    modifier: Modifier = Modifier
+) {
+    val happy = entries.count { it.mood == Mood.HAPPY }
+    val peace = entries.count { it.mood == Mood.PEACE }
+    val sad = entries.count { it.mood == Mood.SAD }
+    val total = entries.size
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(size = 16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(modifier = Modifier.padding(all = 16.dp)) {
+            Text(
+                text = "Mood overview",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Spacer(Modifier.height(10.dp))
+
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(12.dp)
+                    .clip(CircleShape)
+            ) {
+                if (total == 0) return@Canvas
+                // 每一段：颜色 + 该心情条数
+                val segments = listOf(
+                    HappyGreen to happy,
+                    CalmGray to peace,
+                    SadRed to sad
+                )
+                var startX = 0f
+                segments.forEach { (color, count) ->
+                    if (count == 0) return@forEach
+                    // 段宽 = 画布总宽 × 该心情占比
+                    val segWidth = size.width * count / total
+                    drawRoundRect(
+                        color = color,
+                        topLeft = Offset(startX, 0f),
+                        size = Size(segWidth, size.height),
+                        cornerRadius = CornerRadius(6.dp.toPx())
+                    )
+                    startX += segWidth
+                }
+            }
+
         }
     }
 }
